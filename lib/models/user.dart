@@ -1,9 +1,9 @@
 // Classe que representa a entidade Usuário no sistema
 class User {
-  final String? id; // Identificador único gerado pelo Supabase (id)
-  final String name; // Nome completo do usuário
-  final String email; // E-mail (usado como login)
-  final String password; // Senha do usuário
+  final String? id;
+  final String name;
+  final String email;
+  final String password;
 
   User({
     this.id,
@@ -12,27 +12,25 @@ class User {
     required this.password,
   });
 
-  // Converte o objeto User em um Map (JSON) para salvar no Supabase
   Map<String, dynamic> toMap() {
-    final map = {
+    final map = <String, dynamic>{
       'name': name,
       'email': email,
       'password': password,
     };
 
     if (id != null) {
-      map['id'] = id as dynamic;
+      map['id'] = id;
     }
     return map;
   }
 
-  // Cria um objeto User a partir de um Map retornado do Supabase
   factory User.fromMap(Map<String, dynamic> map) {
     return User(
-      id: map['id'].toString(),
-      name: map['name'] ?? '',
-      email: map['email'] ?? '',
-      password: map['password'] ?? '',
+      id: map['id']?.toString(),
+      name: map['name']?.toString() ?? '',
+      email: map['email']?.toString() ?? '',
+      password: map['password']?.toString() ?? '',
     );
   }
 }

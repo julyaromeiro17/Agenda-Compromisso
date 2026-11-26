@@ -1,11 +1,11 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide User;
 import '../models/appointment.dart';
-import '../models/user.dart' as model;
+import '../models/user.dart';
 
 class MongoService {
   // Transformei em static para poder ser usado nos métodos estáticos abaixo
   static final _supabase = Supabase.instance.client;
-  
+
   // Nome das coleções (tabelas no NoSQL)
   static const String USER_COLLECTION = "users";
   static const String APPOINTMENT_COLLECTION = "appointments";
@@ -13,13 +13,13 @@ class MongoService {
   // --- AUTENTICAÇÃO ---
 
   // Cadastra um novo usuário caso o e-mail não exista
-  static Future<bool> registerUser(model.User user) async {
+  static Future<bool> registerUser(User user) async {
     try {
       final response = await _supabase.auth.signUp(
         email: user.email,
         password: user.password,
       );
-      
+
       // Salva os dados complementares do usuário
       if (response.user != null) {
         await _supabase.from(USER_COLLECTION).insert({
@@ -33,7 +33,6 @@ class MongoService {
     } on AuthException catch (e) {
       print('ERRO DE AUTENTICAÇÃO: ${e.message}');
       return false;
-
     } catch (e) {
       print('ERRO INESPERADO: $e');
       return false;
@@ -41,13 +40,13 @@ class MongoService {
   }
 
   // Realiza login utilizando o Supabase Auth
-  static Future<model.User?> loginUser(String email, String password) async {
-    try{
+  static Future<User?> loginUser(String email, String password) async {
+    try {
       final response = await _supabase.auth.signInWithPassword(
         email: email.trim(),
         password: password,
       );
-      
+
       final authUser = response.user;
 
       if (authUser == null) return null;
@@ -61,12 +60,10 @@ class MongoService {
 
       if (userData == null) return null;
 
-      return model.User.fromMap(userData);
-
+      return User.fromMap(userData);
     } on AuthException catch (e) {
       print('ERRO DE LOGIN: ${e.message}');
       return null;
-
     } catch (e) {
       print('ERRO INESPERADO: $e');
       return null;
@@ -83,10 +80,7 @@ class MongoService {
           .select()
           .eq('userId', userId);
 
-      return list
-          .map((map) => Appointment.fromMap(map))
-          .toList();
-
+      return list.map((map) => Appointment.fromMap(map)).toList();
     } catch (e) {
       print('ERRO AO BUSCAR COMPROMISSOS: $e');
       return [];
@@ -106,9 +100,7 @@ class MongoService {
     // Associa o compromisso ao usuário logado
     data['userId'] = userId;
 
-    await _supabase
-        .from(APPOINTMENT_COLLECTION)
-        .insert(data);
+    await _supabase.from(APPOINTMENT_COLLECTION).insert(data);
   }
 
   // UPDATE: Atualiza um compromisso
@@ -127,10 +119,7 @@ class MongoService {
 
   // DELETE: Exclui um compromisso
   static Future<void> deleteAppointment(String id) async {
-    await _supabase
-        .from(APPOINTMENT_COLLECTION)
-        .delete()
-        .eq('id', id);
+    await _supabase.from(APPOINTMENT_COLLECTION).delete().eq('id', id);
   }
 
   // LOGOUT: Encerra a sessão

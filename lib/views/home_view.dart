@@ -14,6 +14,14 @@ class _HomeViewState extends State<HomeView> {
   late String userId;
   bool _isInit = false;
 
+  // Formata a duração para exibir bonitinho na lista (ex: 30 min ou 45.5 min)
+  String _formatDurationText(double? duration) {
+    if (duration == null) return '';
+    final formatted =
+        duration % 1 == 0 ? duration.toInt().toString() : duration.toString();
+    return '\nDuração: $formatted min';
+  }
+
   // Executado quando a tela carrega para capturar o ID do usuário enviado pela tela de Login
   @override
   void didChangeDependencies() {
@@ -39,16 +47,21 @@ class _HomeViewState extends State<HomeView> {
           // Botão de Logout: Redireciona de volta para a tela de Login
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => Navigator.pushReplacementNamed(context, Routes.login),
+            onPressed: () =>
+                Navigator.pushReplacementNamed(context, Routes.login),
           ),
         ],
       ),
       // FutureBuilder resolve tarefas assíncronas do banco e renderiza a lista na tela
       body: FutureBuilder<List<Appointment>>(
-        future: MongoService.getAppointments(userId), // Carrega os compromissos do usuário
+        future: MongoService.getAppointments(
+          userId,
+        ), // Carrega os compromissos do usuário
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator()); // Carregando
+            return const Center(
+              child: CircularProgressIndicator(),
+            ); // Carregando
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(child: Text('Nenhum compromisso cadastrado.'));
@@ -59,9 +72,14 @@ class _HomeViewState extends State<HomeView> {
             itemCount: appointments.length,
             itemBuilder: (context, index) {
               final item = appointments[index];
+              final dateStr = item.date.toLocal().toString().split(' ')[0];
+              final durationStr = _formatDurationText(item.durationMinutes);
+
               return ListTile(
                 title: Text(item.title),
-                subtitle: Text('${item.description}\nData: ${item.date.toLocal().toString().split(' ')[0]}'),
+                subtitle: Text(
+                  '${item.description}\nData: $dateStr$durationStr',
+                ),
                 isThreeLine: true,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,

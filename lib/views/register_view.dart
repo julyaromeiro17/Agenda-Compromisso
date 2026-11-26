@@ -3,6 +3,7 @@ import '../components/custom_text_field.dart';
 import '../models/user.dart';
 import '../services/mongo_service.dart';
 
+
 // Tela de cadastro de novos usuários
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
