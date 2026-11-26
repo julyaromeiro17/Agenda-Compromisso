@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../components/custom_text_field.dart';
 import '../models/appointment.dart';
 import '../services/mongo_service.dart';
@@ -57,8 +58,9 @@ class _AppointmentFormViewState extends State<AppointmentFormView> {
       if (_editingAppointment != null) {
         _titleController.text = _editingAppointment!.title;
         _descController.text = _editingAppointment!.description;
-        _durationController.text =
-            _formatDuration(_editingAppointment!.durationMinutes);
+        _durationController.text = _formatDuration(
+          _editingAppointment!.durationMinutes,
+        );
         _selectedDate = _editingAppointment!.date;
       }
       _isInit = true;
@@ -69,7 +71,10 @@ class _AppointmentFormViewState extends State<AppointmentFormView> {
   void _save() async {
     if (_formKey.currentState!.validate()) {
       // Aceita vírgula ou ponto (ex: "30" ou "45.5") e converte para double
-      final normalizedInput = _durationController.text.trim().replaceAll(',', '.');
+      final normalizedInput = _durationController.text.trim().replaceAll(
+        ',',
+        '.',
+      );
       final durationMinutes = double.parse(normalizedInput);
 
       if (_editingAppointment == null) {
@@ -123,19 +128,17 @@ class _AppointmentFormViewState extends State<AppointmentFormView> {
               CustomTextField(
                 controller: _titleController,
                 label: 'Título',
-                validator: (val) =>
-                    (val == null || val.trim().isEmpty)
-                        ? 'Informe o título'
-                        : null,
+                validator: (val) => (val == null || val.trim().isEmpty)
+                    ? 'Informe o título'
+                    : null,
               ),
               // Campo Descrição
               CustomTextField(
                 controller: _descController,
                 label: 'Descrição',
-                validator: (val) =>
-                    (val == null || val.trim().isEmpty)
-                        ? 'Informe a descrição'
-                        : null,
+                validator: (val) => (val == null || val.trim().isEmpty)
+                    ? 'Informe a descrição'
+                    : null,
               ),
               // Campo Duração (em minutos)
               CustomTextField(
@@ -179,10 +182,7 @@ class _AppointmentFormViewState extends State<AppointmentFormView> {
               ),
               const SizedBox(height: 24),
               // Botão de Ação (Salvar)
-              ElevatedButton(
-                onPressed: _save,
-                child: const Text('Salvar'),
-              ),
+              ElevatedButton(onPressed: _save, child: const Text('Salvar')),
             ],
           ),
         ),
